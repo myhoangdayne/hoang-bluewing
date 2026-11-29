@@ -499,6 +499,7 @@ function initThemeSettings() {
     var el = $(id);
     if (!el || el.hidden) return;
     el.hidden = true;
+    if (id === 'practiceModal' && typeof renderWrongBook === 'function') renderWrongBook();
     if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
     lastFocus = null;
   }
@@ -1026,6 +1027,7 @@ var validNames = ['home', 'dashboard', 'intro', 'test', 'result', 'settings'];
     });
     examRows.push('<div class="x-examrow"><div class="t"><b>Đề số ' + (EXAM_IDS.length + 1) + '</b><span>Đang soạn</span></div><em>Sắp ra mắt</em></div>');
     if ($('dbExams')) $('dbExams').innerHTML = examRows.join('');
+    renderWrongBook();
   }
 
   /* =====================================================
@@ -1624,17 +1626,34 @@ var validNames = ['home', 'dashboard', 'intro', 'test', 'result', 'settings'];
     practiceRender();
   }
 
+  // Một mục luyện tập là số câu (đề đang mở) hoặc { e: mã đề, n: số câu } (sổ câu sai nhiều đề)
+  function pItem(it) {
+    if (it && typeof it === 'object') {
+      var ex = EXAMS[it.e];
+      if (!ex) return null;
+      var found = null;
+      ex.groups.forEach(function (g) { g.questions.forEach(function (q) { if (q.n === it.n) found = { g: g, q: q }; }); });
+      return found ? { g: found.g, q: found.q, n: it.n, e: it.e } : null;
+    }
+    var o = QMAP[it];
+    return o ? { g: o.g, q: o.q, n: it, e: null } : null;
+  }
+  function pLabel(it) {
+    return it && typeof it === 'object' ? 'Đề ' + (EXAMS[it.e] ? EXAMS[it.e].num : it.e) + ' · câu ' + it.n : 'câu ' + it;
+  }
+
   function practiceRender() {
     var p = practice, body = $('prBody');
     if (!p || !body) return;
     var total = p.list.length;
     if (p.i >= total) { practiceDone(); return; }
-    var n = p.list[p.i], o = QMAP[n];
+    var n0 = p.list[p.i], o = pItem(n0), n = o ? o.n : n0;
     if (!o) { p.i++; practiceRender(); return; }
     var q = o.q, g = o.g;
     if ($('prProg')) $('prProg').textContent = 'Câu ' + (p.i + 1) + '/' + total;
     if ($('prBar')) $('prBar').style.width = Math.round(100 * p.i / total) + '%';
     var html = '';
+    if (o.e) html += '<p class="wb-tag">' + 'Đề ' + (EXAMS[o.e].num || o.e) + ' · ' + esc(partNameOf(EXAMS[o.e], g.part)) + (q.topic ? ' · ' + esc(q.topic) : '') + '</p>';
     if (g.passage || g.figures) html += '<div class="x-ctx">' + (g.passage || '') + figHTML(g.figures) + '</div>';
     html += '<div class="pr-q"><div class="q-text"><span class="qn">Câu ' + n + '.</span> ' + q.stem + '</div>' + figHTML(q.figures) + '<div class="q-opts">';
     q.options.forEach(function (text, i) {
@@ -1649,11 +1668,12 @@ var validNames = ['home', 'dashboard', 'intro', 'test', 'result', 'settings'];
   function practicePick(i) {
     var p = practice;
     if (!p || p.picked !== null) return;
-    var n = p.list[p.i], o = QMAP[n];
+    var it = p.list[p.i], o = pItem(it);
     if (!o) return;
     var q = o.q, ok = i === q.answer;
     p.picked = i;
-    if (ok) p.right++; else p.again.push(n);
+    if (ok) p.right++; else p.again.push(it);
+    if (ok && o.e) markMastered(o.e, o.n);
     $('prBody').querySelectorAll('.opt').forEach(function (b, k) {
       b.disabled = true;
       if (k === q.answer) b.classList.add('pr-ok');
@@ -1682,11 +1702,12 @@ var validNames = ['home', 'dashboard', 'intro', 'test', 'result', 'settings'];
         ? 'Tiến bộ rõ rồi! Vẫn còn một vài câu cần xem lại, bạn đọc kỹ lời giải rồi thử thêm một lượt nữa nhé.'
         : 'Không sao, những câu này vốn là chỗ khó. Đọc kỹ lời giải rồi luyện thêm một lượt, bạn sẽ nhớ lâu hơn.';
     body.innerHTML = '<div class="pr-done"><div class="pr-score">' + p.right + '/' + total + '</div><p class="pr-msg">' + msg + '</p>' +
-      (again.length ? '<p class="x-note">Các câu còn sai: ' + again.join(', ') + '.</p>' : '') +
+      (again.length ? '<p class="x-note">Các câu còn sai: ' + again.map(pLabel).join(', ') + '.</p>' : '') +
       '<div class="pr-actions">' +
       (again.length ? '<button type="button" class="pr-start" data-pr-again>Luyện lại ' + again.length + ' câu còn sai</button>' : '') +
       '<button type="button" class="pr-start pr-start-alt" data-pr-close>Đóng</button></div></div>';
     body.scrollTop = 0;
+    renderWrongBook();
   }
 
   if ($('prBody')) {
@@ -1695,7 +1716,7 @@ var validNames = ['home', 'dashboard', 'intro', 'test', 'result', 'settings'];
       if (opt) { practicePick(+opt.getAttribute('data-pi')); return; }
       if (e.target.closest('[data-pr-next]')) { if (practice) { practice.i++; practice.picked = null; practiceRender(); } return; }
       if (e.target.closest('[data-pr-again]')) { if (practice) practiceStart(practice.again.slice()); return; }
-      if (e.target.closest('[data-pr-close]')) closeModal('practiceModal');
+      if (e.target.closest('[data-pr-close]')) { closeModal('practiceModal'); renderWrongBook(); }
     });
   }
   if ($('practiceCta')) {
@@ -1705,6 +1726,90 @@ var validNames = ['home', 'dashboard', 'intro', 'test', 'result', 'settings'];
       var res = viewedResult();
       if (!res || !res.answers) return;
       practiceStart(practiceLists(res)[b.getAttribute('data-pr-start')]);
+    });
+  }
+
+  /* =====================================================
+     SỔ CÂU SAI (gom câu sai của mọi đề đã nộp, trên bảng điều khiển)
+     Dùng lại cửa sổ luyện tập ở trên. Không tính vào điểm, không ghi lịch sử.
+     Câu làm đúng khi luyện được ghi là "đã nắm" (chỉ trên thiết bị này) cho đến khi bạn nộp lại đề đó.
+     ===================================================== */
+  var KEY_MASTERED = 'hp_mastered';
+  var WB_SESSION = 20;
+  var wbPools = { all: [] };
+
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function partNameOf(ex, key) {
+    var name = key;
+    ex.parts.forEach(function (p) { if (p.key === key) name = p.name; });
+    return name;
+  }
+  function readMastered() {
+    var m = readKey(scopedKey(KEY_MASTERED));
+    return m && typeof m === 'object' ? m : {};
+  }
+  function markMastered(id, n) {
+    var r = load(xk(KEY_RESULT, id));
+    if (!r) return;
+    var m = readMastered();
+    m[id + ':' + n] = num(r.at);
+    writeKey(scopedKey(KEY_MASTERED), m);
+  }
+  function collectWrongBook() {
+    var mastered = readMastered(), pools = { all: [] }, sums = {}, examCount = 0;
+    EXAM_IDS.forEach(function (id) {
+      var ex = EXAMS[id], r = load(xk(KEY_RESULT, id));
+      if (!r || !r.answers) return;
+      examCount++;
+      var ans = cleanAnswers(r.answers, ex);
+      ex.groups.forEach(function (g) {
+        g.questions.forEach(function (q) {
+          if (ans[q.n] === undefined || ans[q.n] === q.answer) return;
+          if (mastered[id + ':' + q.n] !== undefined && mastered[id + ':' + q.n] === num(r.at)) return;
+          var it = { e: id, n: q.n };
+          pools.all.push(it);
+          (pools[g.part] = pools[g.part] || []).push(it);
+        });
+      });
+    });
+    pools.examCount = examCount;
+    return pools;
+  }
+  function shuffled(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function renderWrongBook() {
+    var box = $('wbBox');
+    if (!box) return;
+    var pools = collectWrongBook();
+    wbPools = pools;
+    var sub = $('wbSub'), parts = $('wbParts');
+    if (!pools.examCount) {
+      if (sub) sub.textContent = 'Nộp một đề thi thử để các câu làm sai tự động được gom vào đây.';
+      if (parts) parts.innerHTML = '';
+      return;
+    }
+    if (!pools.all.length) {
+      if (sub) sub.textContent = 'Không còn câu sai nào cần ôn. Làm thêm đề hoặc nộp lại để cập nhật sổ.';
+      if (parts) parts.innerHTML = '';
+      return;
+    }
+    if (sub) sub.textContent = 'Còn ' + pools.all.length + ' câu sai trong ' + pools.examCount + ' đề đã nộp. Mỗi lượt ôn gồm tối đa ' + WB_SESSION + ' câu chọn ngẫu nhiên; làm đúng thì câu đó được ghi là đã nắm.';
+    var ref = EXAMS[EXAM_IDS[0]], html = '<button type="button" class="pr-start" data-wb-start="all">Ôn ' + Math.min(WB_SESSION, pools.all.length) + ' câu (tất cả các phần)</button>';
+    ref.parts.forEach(function (p) {
+      var c = (pools[p.key] || []).length;
+      if (c) html += '<button type="button" class="pr-start pr-start-alt" data-wb-start="' + p.key + '">' + esc(p.name) + ' (' + c + ')</button>';
+    });
+    if (parts) parts.innerHTML = html;
+  }
+  if ($('wbBox')) {
+    $('wbBox').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-wb-start]');
+      if (!b) return;
+      var pool = wbPools[b.getAttribute('data-wb-start')] || [];
+      practiceStart(shuffled(pool).slice(0, WB_SESSION));
     });
   }
 
@@ -1972,7 +2077,6 @@ var validNames = ['home', 'dashboard', 'intro', 'test', 'result', 'settings'];
         if (mode === 'register') {
           var cred = await firebaseAuth.createUserWithEmailAndPassword(id.email, pass);
           try { await cred.user.updateProfile({ displayName: id.name }); updateAuthUI(); } catch (e2) {}
-          showToast('Tạo tài khoản thành công! Từ lần sau, bấm mục Đăng nhập rồi nhập tên đăng nhập và mật khẩu vừa tạo để vào lại.');
         } else {
           await firebaseAuth.signInWithEmailAndPassword(id.email, pass);
         }

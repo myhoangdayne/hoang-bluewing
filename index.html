@@ -37,6 +37,7 @@ Hoàng BlueWing
 <a href="#/home" data-scroll="cau-truc" class="h6">Cấu trúc đề</a>
 <a href="#/home" data-scroll="tinh-nang" class="h6">Tính năng</a>
 <a href="#/home" data-scroll="cach-hoc" class="h6">Cách học</a>
+<a href="on-tap.html" class="h6">Tài liệu ôn tập</a>
 <button type="button" class="h7 auth-trigger" data-auth-trigger>Đăng nhập</button>
 </nav>
 </header>
@@ -155,6 +156,7 @@ Hoàng BlueWing
 <a href="#/intro" class="d7" data-soon="1" aria-disabled="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v16l-7-3-7 3V5a2 2 0 0 1 2-2z"/></svg>Đề thi thử</a>
 <a href="#/intro" class="d7"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></svg>Luyện theo phần<small class="x-soon">Sắp có</small></a>
 <a href="#/result" class="d7"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Kết quả bài làm</a>
+<a href="on-tap.html" class="d7"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>Tài liệu ôn tập</a>
 <a href="#/settings" class="d7">
   <svg width="20" height="20" viewBox="0 0 24 24"
     fill="none" stroke="currentColor" stroke-width="2"
@@ -164,7 +166,8 @@ Hoàng BlueWing
     <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.08-.03a1.7 1.7 0 0 0-1.84.35l-.07.06h-3.4l-.04-.09a1.7 1.7 0 0 0-1.52-1.02h-.1l-2.94-1.7.03-.08a1.7 1.7 0 0 0-.35-1.84l-.06-.07v-3.4l.09-.04a1.7 1.7 0 0 0 1.02-1.52v-.1l1.7-2.94.08.03a1.7 1.7 0 0 0 1.84-.35l.07-.06h3.4l.04.09a1.7 1.7 0 0 0 1.52 1.02h.1l2.94 1.7-.03.08a1.7 1.7 0 0 0 .35 1.84l.06.07z"/>
   </svg>
   Cài đặt
-</a></nav>
+</a>
+<a href="#/home" class="d7 d-exit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Thoát về trang chủ</a></nav>
 </aside>
 
 <main class="d8">
@@ -184,6 +187,8 @@ Hoàng BlueWing
 <section class="d19"><h2 class="h48">Kết quả qua các lần làm bài</h2><div id="dbChart"></div><p class="chart-caption" id="dbChartMeta"></p></section>
 <section class="d32"><h2 class="h48">Tỉ lệ đúng theo phần thi</h2><div class="d33" id="dbParts"></div></section>
 </div>
+
+<section class="wb-box" id="wbBox"><div class="wb-head"><h2 class="h48">Sổ câu sai</h2><a class="wb-link" href="on-tap.html">Đọc Tài liệu ôn tập</a></div><p class="wb-sub" id="wbSub">Nộp một đề thi thử để các câu làm sai tự động được gom vào đây.</p><div class="pr-actions wb-parts" id="wbParts"></div></section>
 
 <div class="h36">
 <section class="d44"><span class="d45">Gợi ý cho hôm nay</span><h2 class="d46" id="dbTipTitle"></h2><p class="d47" id="dbTipText"></p><a href="#/intro" class="d48" id="dbTipBtn">Bắt đầu</a></section>
@@ -270,6 +275,8 @@ Hoàng BlueWing
         </svg>
         Cài đặt
       </a>
+
+<a href="#/home" class="d7 d-exit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Thoát về trang chủ</a>
 
     </nav>
   </aside>
@@ -743,6 +750,15 @@ Hoàng BlueWing
   </div>
 </div>
 <style>
+.d-exit{margin-top:12px;border-top:1px solid var(--line);border-radius:0 0 6px 6px;padding-top:6px;color:var(--muted)}
+.d-exit:hover{color:var(--red-dark)}
+.wb-box{padding:22px 24px;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--brand);border-radius:10px;display:flex;flex-direction:column;gap:12px}
+.wb-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.wb-head .h48{margin:0}
+.wb-link{font-size:14px;font-weight:600}
+.wb-sub{margin:0;font-size:15px;line-height:1.6;color:var(--ink-2)}
+.wb-parts{justify-content:flex-start}
+.wb-tag{margin:0;font-size:13px;font-weight:700;color:var(--muted)}
 .pr-cta{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 20px;padding:16px 20px;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--brand);border-radius:10px}
 .pr-cta[hidden]{display:none}
 .pr-cta-text{display:flex;flex-direction:column;gap:2px;flex:1 1 280px}
